@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Irrigation Status</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="header">
+    <h1>Farm Management System</h1>
+    <nav>
+        <a href="/home">Home</a>
+        <a href="/crop">Crop Details</a>
+        <a href="/weather">Weather Monitoring</a>
+        <a href="/irrigation">Irrigation Status</a>
+        <a href="/monitoring">Farm Monitoring</a>
+        <a href="/">Logout</a>
+    </nav>
+</header>
+
+<div class="page-content">
+    <h2>💧 Irrigation Status</h2>
+
+    <div class="card">
+        <p id="status"><b>Status:</b> OFF</p>
+        <p id="reason">Soil moisture is sufficient</p>
+
+        <button onclick="turnOn()">Turn ON</button>
+        <button onclick="turnOff()">Turn OFF</button>
+    </div>
+</div>
+
+<script src="/irrigation.js"></script>
+</body>
+</html>

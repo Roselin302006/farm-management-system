@@ -1,0 +1,176 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5fff0;
+}
+
+
+.header {
+    background: linear-gradient(120deg, #4caf50, #8bc34a);
+    padding: 20px;
+    text-align: center;
+    color: white;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.header nav {
+    margin-top: 10px;
+}
+
+.header nav a {
+    margin: 0 12px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.header nav a:hover {
+    text-decoration: underline;
+}
+
+
+.page-content {
+    margin-top: 160px;
+    padding: 40px;
+    text-align: center;
+}
+
+h2 {
+    color: #2e7d32;
+}
+
+.banner {
+    height: 350px;
+    background-image: url("https://images.unsplash.com/photo-1501004318641-b39e6451bec6");
+    background-size: cover;
+    background-position: center 60%;
+    display: flex;
+    align-items: center;
+    padding-left: 60px;
+}
+
+.banner-text {
+    background: rgba(255,255,255,0.9);
+    padding: 25px;
+    border-radius: 12px;
+    width: 450px;
+}
+
+/* CARDS */
+.card {
+    background: white;
+    padding: 25px;
+    margin: 20px auto;
+    border-radius: 12px;
+    width: 320px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+input {
+    padding: 10px;
+    width: 220px;
+    border-radius: 6px;
+    border: 1px solid #aaa;
+}
+
+button {
+    padding: 10px 15px;
+    background: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #388e3c;
+}
+
+/* FOOTER */
+footer {
+    background: #4caf50;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 50px;
+}
+/* =========================
+   ADMIN – CROP MANAGEMENT
+========================= */
+
+.admin-title {
+    text-align: center;
+    color: #2e7d32;
+    margin-top: 30px;
+    font-size: 28px;
+}
+
+/* FORM CONTAINER */
+.admin-box {
+    width: 520px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 30px 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* FORM ROW */
+.form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+/* LABEL */
+.form-row label {
+    width: 180px;
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+/* INPUT INSIDE FORM */
+.form-row input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+    font-size: 14px;
+}
+
+/* BUTTON GROUP */
+.btn-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+}
+
+/* BUTTONS */
+.btn-row button {
+    padding: 10px 16px;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    border: none;
+}
+
+/* DIFFERENT COLORS */
+.add {
+    background-color: #4caf50;
+}
+
+.update {
+    background-color: #43a047;
+}
+
+.delete {
+    background-color: #e53935;
+}
+
+.btn-row button:hover {
+    opacity: 0.9;
+}
