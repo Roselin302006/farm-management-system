@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "name": "Rice",
+    "soil": "Clayey",
+    "season": "Kharif",
+    "water": "High",
+    "temperature": "20-35",
+    "fertilizer": "Urea, DAP",
+    "duration": "120"
+  },
+  {
+    "name": "wheat",
+    "soil": "Loamy",
+    "season": "Rabi",
+    "water": "Medium",
+    "temperature": "15-25",
+    "fertilizer": "Urea",
+    "duration": "110"
+  },
+  {
+    "name": "maize",
+    "soil": "Well Drained Loamy",
+    "season": "Kharif",
+    "water": "Medium",
+    "temperature": "18-27",
+    "fertilizer": "NPK",
+    "duration": "95"
+  },
+  {
+    "name": "cotton",
+    "soil": "Black Soil",
+    "season": "Kharif",
+    "water": "Medium",
+    "temperature": "21-30",
+    "fertilizer": "Nitrogen, Potash",
+    "duration": "180"
+  },
+  {
+    "name": "sugarcane",
+    "soil": "Deep Loamy",
+    "season": "Annual",
+    "water": "Very High",
+    "temperature": "21-35",
+    "fertilizer": "Urea, Potash",
+    "duration": "300"
+  }
+]

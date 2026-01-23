@@ -26,9 +26,26 @@ function checkWeather() {
             <p><b>Condition:</b> Sunny</p>
         `;
     }
+     else if (city === "trichy") {
+    result.innerHTML = `
+        <h3>City: Trichy</h3>
+        <p><b>Temperature:</b> 35°C</p>
+        <p><b>Humidity:</b> 65%</p>
+        <p><b>Condition:</b> Sunny</p>
+    `;
+}
+
+else if (city === "salem") {
+    result.innerHTML = `
+        <h3>City: Salem</h3>
+        <p><b>Temperature:</b> 32°C</p>
+        <p><b>Humidity:</b> 68%</p>
+        <p><b>Condition:</b> Partly Cloudy</p>
+    `;
+}
     else {
         result.innerHTML = `
-            <h3>❌ City Not Found</h3>
+            <h3>City Not Found</h3>
             <p>Please enter a valid city name</p>
         `;
     }
