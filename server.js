@@ -1,9 +1,53 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const client = require("prom-client");   // 🔹 NEW
 
 const app = express();
 const PORT = 3000;
+
+/* =====================
+   PROMETHEUS SETUP
+===================== */
+
+// collect default Node.js metrics (CPU, memory, event loop, etc.)
+client.collectDefaultMetrics();
+
+// custom HTTP request counter
+const httpRequestCounter = new client.Counter({
+    name: "http_requests_total",
+    help: "Total number of HTTP requests",
+    labelNames: ["method", "route", "status"]
+});
+
+// request duration histogram
+const httpRequestDuration = new client.Histogram({
+    name: "http_request_duration_seconds",
+    help: "Duration of HTTP requests in seconds",
+    labelNames: ["method", "route", "status"],
+    buckets: [0.1, 0.3, 0.5, 1, 2, 5]
+});
+
+// middleware to record metrics
+app.use((req, res, next) => {
+    const end = httpRequestDuration.startTimer();
+
+    res.on("finish", () => {
+        httpRequestCounter.inc({
+            method: req.method,
+            route: req.route ? req.route.path : req.path,
+            status: res.statusCode
+        });
+
+        end({
+            method: req.method,
+            route: req.route ? req.route.path : req.path,
+            status: res.statusCode
+        });
+    });
+
+    next();
+});
 
 /* =====================
    MIDDLEWARES
@@ -63,20 +107,16 @@ app.get("/monitoring", (req, res) => {
    API ROUTES
 ===================== */
 
-/* READ ALL CROPS */
 app.get("/api/crops", (req, res) => {
     const crops = readCrops();
     res.json(crops);
 });
 
-/* READ SINGLE CROP (SEARCH) */
 app.get("/api/crops/:name", (req, res) => {
     const crops = readCrops();
     const name = req.params.name.toLowerCase();
 
-    const crop = crops.find(
-        c => c.name.toLowerCase() === name
-    );
+    const crop = crops.find(c => c.name.toLowerCase() === name);
 
     if (!crop) {
         return res.status(404).json({ message: "Crop not found" });
@@ -85,7 +125,6 @@ app.get("/api/crops/:name", (req, res) => {
     res.json(crop);
 });
 
-/* ADD CROP */
 app.post("/api/crops", (req, res) => {
     const crops = readCrops();
 
@@ -103,7 +142,6 @@ app.post("/api/crops", (req, res) => {
     res.json({ message: "Crop added successfully" });
 });
 
-/* UPDATE CROP */
 app.put("/api/crops/:name", (req, res) => {
     let crops = readCrops();
     const name = req.params.name.toLowerCase();
@@ -125,7 +163,6 @@ app.put("/api/crops/:name", (req, res) => {
     res.json({ message: "Crop updated successfully" });
 });
 
-/* DELETE CROP */
 app.delete("/api/crops/:name", (req, res) => {
     let crops = readCrops();
     const name = req.params.name.toLowerCase();
@@ -140,6 +177,14 @@ app.delete("/api/crops/:name", (req, res) => {
 
     writeCrops(filtered);
     res.json({ message: "Crop deleted successfully" });
+});
+
+/* =====================
+   METRICS ENDPOINT
+===================== */
+app.get("/metrics", async (req, res) => {
+    res.set("Content-Type", client.register.contentType);
+    res.end(await client.register.metrics());
 });
 
 /* =====================

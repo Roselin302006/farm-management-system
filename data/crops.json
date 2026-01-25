@@ -1,12 +1,12 @@
 [
   {
-    "name": "Rice",
+    "name": "rice",
     "soil": "Clayey",
     "season": "Kharif",
     "water": "High",
     "temperature": "20-35",
-    "fertilizer": "Urea, DAP",
-    "duration": "120"
+    "fertilizer": "Urea",
+    "duration": "125"
   },
   {
     "name": "wheat",

@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: farm-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: farm
+  template:
+    metadata:
+      labels:
+        app: farm
+    spec:
+      containers:
+        - name: farm-container
+          image: roselinfathima/farm-management-system:latest
+          ports:
+            - containerPort: 3000
