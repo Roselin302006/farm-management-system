@@ -1,52 +1,57 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const client = require("prom-client");   // 🔹 NEW
+const client = require("prom-client");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 /* =====================
    PROMETHEUS SETUP
 ===================== */
 
-// collect default Node.js metrics (CPU, memory, event loop, etc.)
+// collect default Node.js metrics
 client.collectDefaultMetrics();
 
-// custom HTTP request counter
+// HTTP request counter
 const httpRequestCounter = new client.Counter({
-    name: "http_requests_total",
-    help: "Total number of HTTP requests",
-    labelNames: ["method", "route", "status"]
+  name: "http_requests_total",
+  help: "Total number of HTTP requests",
+  labelNames: ["method", "route", "status"]
 });
 
-// request duration histogram
+// HTTP request duration
 const httpRequestDuration = new client.Histogram({
-    name: "http_request_duration_seconds",
-    help: "Duration of HTTP requests in seconds",
-    labelNames: ["method", "route", "status"],
-    buckets: [0.1, 0.3, 0.5, 1, 2, 5]
+  name: "http_request_duration_seconds",
+  help: "Duration of HTTP requests in seconds",
+  labelNames: ["method", "route", "status"],
+  buckets: [0.1, 0.3, 0.5, 1, 2, 5]
 });
 
-// middleware to record metrics
+// Metrics middleware (exclude /metrics itself)
 app.use((req, res, next) => {
-    const end = httpRequestDuration.startTimer();
+  if (req.path === "/metrics") return next();
 
-    res.on("finish", () => {
-        httpRequestCounter.inc({
-            method: req.method,
-            route: req.route ? req.route.path : req.path,
-            status: res.statusCode
-        });
+  const end = httpRequestDuration.startTimer();
 
-        end({
-            method: req.method,
-            route: req.route ? req.route.path : req.path,
-            status: res.statusCode
-        });
+  res.on("finish", () => {
+    const route =
+      req.route?.path || req.path || "unknown";
+
+    httpRequestCounter.inc({
+      method: req.method,
+      route,
+      status: res.statusCode
     });
 
-    next();
+    end({
+      method: req.method,
+      route,
+      status: res.statusCode
+    });
+  });
+
+  next();
 });
 
 /* =====================
@@ -54,142 +59,106 @@ app.use((req, res, next) => {
 ===================== */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-/* Static files */
 app.use(express.static(path.join(__dirname, "public")));
 
-/* Views path */
+/* Paths */
 const viewsPath = path.join(__dirname, "views");
-
-/* Data file */
 const cropsFile = path.join(__dirname, "data", "crops.json");
 
 /* Utility functions */
 function readCrops() {
-    if (!fs.existsSync(cropsFile)) {
-        fs.writeFileSync(cropsFile, JSON.stringify([]));
-    }
-    return JSON.parse(fs.readFileSync(cropsFile));
+  if (!fs.existsSync(cropsFile)) {
+    fs.writeFileSync(cropsFile, JSON.stringify([]));
+  }
+  return JSON.parse(fs.readFileSync(cropsFile));
 }
 
 function writeCrops(data) {
-    fs.writeFileSync(cropsFile, JSON.stringify(data, null, 2));
+  fs.writeFileSync(cropsFile, JSON.stringify(data, null, 2));
 }
 
 /* =====================
    PAGE ROUTES
 ===================== */
-app.get("/", (req, res) => {
-    res.sendFile(path.join(viewsPath, "index.html"));
-});
-
-app.get("/home", (req, res) => {
-    res.sendFile(path.join(viewsPath, "home.html"));
-});
-
-app.get("/crop", (req, res) => {
-    res.sendFile(path.join(viewsPath, "crop.html"));
-});
-
-app.get("/weather", (req, res) => {
-    res.sendFile(path.join(viewsPath, "weather.html"));
-});
-
-app.get("/irrigation", (req, res) => {
-    res.sendFile(path.join(viewsPath, "irrigation.html"));
-});
-
-app.get("/monitoring", (req, res) => {
-    res.sendFile(path.join(viewsPath, "monitoring.html"));
-});
+app.get("/", (_, res) => res.sendFile(path.join(viewsPath, "index.html")));
+app.get("/home", (_, res) => res.sendFile(path.join(viewsPath, "home.html")));
+app.get("/crop", (_, res) => res.sendFile(path.join(viewsPath, "crop.html")));
+app.get("/weather", (_, res) => res.sendFile(path.join(viewsPath, "weather.html")));
+app.get("/irrigation", (_, res) => res.sendFile(path.join(viewsPath, "irrigation.html")));
+app.get("/monitoring", (_, res) => res.sendFile(path.join(viewsPath, "monitoring.html")));
 
 /* =====================
    API ROUTES
 ===================== */
-
-app.get("/api/crops", (req, res) => {
-    const crops = readCrops();
-    res.json(crops);
+app.get("/api/crops", (_, res) => {
+  res.json(readCrops());
 });
 
 app.get("/api/crops/:name", (req, res) => {
-    const crops = readCrops();
-    const name = req.params.name.toLowerCase();
-
-    const crop = crops.find(c => c.name.toLowerCase() === name);
-
-    if (!crop) {
-        return res.status(404).json({ message: "Crop not found" });
-    }
-
-    res.json(crop);
+  const crop = readCrops().find(
+    c => c.name.toLowerCase() === req.params.name.toLowerCase()
+  );
+  if (!crop) return res.status(404).json({ message: "Crop not found" });
+  res.json(crop);
 });
 
 app.post("/api/crops", (req, res) => {
-    const crops = readCrops();
-
-    const exists = crops.find(
-        c => c.name.toLowerCase() === req.body.name.toLowerCase()
-    );
-
-    if (exists) {
-        return res.status(400).json({ message: "Crop already exists" });
-    }
-
-    crops.push(req.body);
-    writeCrops(crops);
-
-    res.json({ message: "Crop added successfully" });
+  const crops = readCrops();
+  if (crops.some(c => c.name.toLowerCase() === req.body.name.toLowerCase())) {
+    return res.status(400).json({ message: "Crop already exists" });
+  }
+  crops.push(req.body);
+  writeCrops(crops);
+  res.json({ message: "Crop added successfully" });
 });
 
 app.put("/api/crops/:name", (req, res) => {
-    let crops = readCrops();
-    const name = req.params.name.toLowerCase();
-    let found = false;
-
-    crops = crops.map(crop => {
-        if (crop.name.toLowerCase() === name) {
-            found = true;
-            return req.body;
-        }
-        return crop;
-    });
-
-    if (!found) {
-        return res.status(404).json({ message: "Crop not found" });
+  let found = false;
+  const updated = readCrops().map(crop => {
+    if (crop.name.toLowerCase() === req.params.name.toLowerCase()) {
+      found = true;
+      return req.body;
     }
+    return crop;
+  });
 
-    writeCrops(crops);
-    res.json({ message: "Crop updated successfully" });
+  if (!found) return res.status(404).json({ message: "Crop not found" });
+  writeCrops(updated);
+  res.json({ message: "Crop updated successfully" });
 });
 
 app.delete("/api/crops/:name", (req, res) => {
-    let crops = readCrops();
-    const name = req.params.name.toLowerCase();
-
-    const filtered = crops.filter(
-        crop => crop.name.toLowerCase() !== name
-    );
-
-    if (filtered.length === crops.length) {
-        return res.status(404).json({ message: "Crop not found" });
-    }
-
-    writeCrops(filtered);
-    res.json({ message: "Crop deleted successfully" });
+  const crops = readCrops();
+  const filtered = crops.filter(
+    c => c.name.toLowerCase() !== req.params.name.toLowerCase()
+  );
+  if (filtered.length === crops.length) {
+    return res.status(404).json({ message: "Crop not found" });
+  }
+  writeCrops(filtered);
+  res.json({ message: "Crop deleted successfully" });
 });
 
 /* =====================
-   METRICS ENDPOINT
+   HEALTH + METRICS
 ===================== */
-app.get("/metrics", async (req, res) => {
-    res.set("Content-Type", client.register.contentType);
-    res.end(await client.register.metrics());
+app.get("/health", (_, res) => {
+  res.json({ status: "UP" });
+});
+
+app.get("/metrics", async (_, res) => {
+  res.set("Content-Type", client.register.contentType);
+  res.end(await client.register.metrics());
 });
 
 /* =====================
-   SERVER START
+   SERVER START + SHUTDOWN
 ===================== */
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+
+process.on("SIGTERM", () => {
+  console.log("Gracefully shutting down...");
+  server.close(() => process.exit(0));
 });
