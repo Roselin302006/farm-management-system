@@ -16,7 +16,6 @@ concepts and CI/CD pipeline implementation.
 - Docker
 - Kubernetes
 - Mini Qube
-- Solar Qube
 - Prometheus
 - Grafana
 
@@ -36,9 +35,20 @@ concepts and CI/CD pipeline implementation.
 4. Automatic build triggered from GitHub repository
 5. Build status monitored in Jenkins
 
-## How to Run the Project
-```bash
-npm install
-node server.js
-npm install
-node server.js
+How to Run the Project
+1. Clone the repository
+2. Start Docker Desktop
+3. Start Minikube
+4. Apply Kubernetes manifests
+5. Access the application and Prometheus UI
+
+🔹 Application URLs
+Application: http://localhost:3000
+Prometheus: http://localhost:30090
+Metrics: http://localhost:3000/metrics
+
+🔹 Login Credentials (IMPORTANT)
+Demo Login Credentials:
+Username: admin
+Password: admin123
+
